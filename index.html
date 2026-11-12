@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aceitas?</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #b7e4a7;
+    --text: #0b3d1a;
+    --btn: #85bb65;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #0f2a17; --text: #b7e4a7; --btn: #2f6b3a; }
+  }
+  :root[data-theme="dark"] { --bg: #0f2a17; --text: #b7e4a7; --btn: #2f6b3a; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background-color: var(--bg);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Ctext x='10' y='45' font-size='34' opacity='.35'%3E💵%3C/text%3E%3Ctext x='65' y='100' font-size='34' opacity='.35'%3E💰%3C/text%3E%3C/svg%3E");
+    font-family: 'Montserrat', system-ui, sans-serif;
+    font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px; overflow: hidden;
+  }
+  h1 { color: var(--text); font-size: 24px; margin: 0 0 8px; text-align: center; }
+  .row { display: flex; gap: 12px; align-items: center; }
+  button {
+    background: var(--btn); color: var(--text);
+    border: 3px ridge var(--btn); font: inherit; cursor: pointer; padding: 6px 14px;
+  }
+  #sim { font-size: 14px; }
+  #nao { font-size: 8px; }
+  #overlay {
+    position: fixed; inset: 0; display: none; z-index: 10;
+    align-items: center; justify-content: center;
+    background: rgba(11, 61, 26, 0.6);
+  }
+  #overlay.show { display: flex; }
+  .card {
+    background: var(--bg); color: var(--text); border: 3px ridge var(--btn);
+    padding: 28px 24px; max-width: 320px; text-align: center;
+    animation: pop 0.4s ease-out;
+  }
+  .card .big { font-size: 64px; line-height: 1; }
+  .card h2 { margin: 12px 0 8px; font-size: 22px; }
+  .card p { margin: 0 0 18px; font-size: 16px; }
+  .heart {
+    position: fixed; top: -40px; font-size: 24px; z-index: 11; pointer-events: none;
+    animation: fall linear forwards;
+  }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  @keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+</style>
+</head>
+<body>
+  <h1>Me empresta R$ 90.000?</h1>
+  <div class="row">
+    <button id="nao">Não</button>
+    <button id="sim">Sim</button>
+  </div>
+
+  <div id="overlay">
+    <div class="card">
+      <div class="big">🤑</div>
+      <h2>Valeu!</h2>
+      <p>Manda o Pix que eu devolvo... um dia. 😄</p>
+      <button id="fechar">Fechar</button>
+    </div>
+  </div>
+
+<script>
+  const nao = document.getElementById('nao');
+  const sim = document.getElementById('sim');
+
+  function moveBotao() {
+    const w = nao.offsetWidth, h = nao.offsetHeight;
+    nao.style.position = 'fixed';
+    nao.style.left = Math.random() * (window.innerWidth - w) + 'px';
+    nao.style.top = Math.random() * (window.innerHeight - h) + 'px';
+  }
+
+  // foge quando o mouse chega perto (50px na horizontal, 40px na vertical)
+  document.addEventListener('pointermove', (e) => {
+    const r = nao.getBoundingClientRect();
+    if (e.clientX > r.left - 50 && e.clientX < r.right + 50 &&
+        e.clientY > r.top - 40 && e.clientY < r.bottom + 40) {
+      moveBotao();
+    }
+  });
+
+  // no celular, foge ao ser tocado
+  nao.addEventListener('touchstart', (e) => { e.preventDefault(); moveBotao(); }, { passive: false });
+
+  // se conseguir clicar, o botão some
+  nao.addEventListener('click', () => nao.remove());
+
+  const overlay = document.getElementById('overlay');
+
+  function chuvaDeCoracoes() {
+    const emojis = ['💸', '💵', '💰', '🤑', '🪙'];
+    for (let i = 0; i < 40; i++) {
+      const h = document.createElement('span');
+      h.className = 'heart';
+      h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      h.style.left = Math.random() * 100 + 'vw';
+      h.style.fontSize = 18 + Math.random() * 22 + 'px';
+      h.style.animationDuration = 3 + Math.random() * 3 + 's';
+      h.style.animationDelay = Math.random() * 1.5 + 's';
+      document.body.appendChild(h);
+      h.addEventListener('animationend', () => h.remove());
+    }
+  }
+
+  sim.addEventListener('click', () => {
+    nao.remove();
+    overlay.classList.add('show');
+    chuvaDeCoracoes();
+  });
+
+  document.getElementById('fechar').addEventListener('click', () => {
+    overlay.classList.remove('show');
+  });
+</script>
+</body>
+</html>
